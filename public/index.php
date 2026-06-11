@@ -26,11 +26,15 @@ App\Middleware\CorsMiddleware::handle();
 // 4. Create router and register all API routes
 $router = new App\Router();
 
-// Auth routes — no auth middleware needed (this IS how they get a token)
+// Auth routes
 $router->post('/api/auth/register', [App\Controllers\AuthController::class, 'register']);
 $router->post('/api/auth/login',    [App\Controllers\AuthController::class, 'login']);
+$router->get('/api/me',             [App\Controllers\AuthController::class, 'me']);
 
-// Match routes — auth required (handled inside each controller method)
+// Guest listing (public, no auth needed)
+$router->get('/api/guests',         [App\Controllers\GuestController::class, 'index']);
+
+// Match routes
 $router->get('/api/matches',               [App\Controllers\MatchController::class, 'index']);
 $router->post('/api/matches/{id}/accept',  [App\Controllers\MatchController::class, 'accept']);
 $router->post('/api/matches/{id}/reject',  [App\Controllers\MatchController::class, 'reject']);

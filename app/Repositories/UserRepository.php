@@ -54,4 +54,29 @@ class UserRepository
             ->where('id', $id)
             ->update($data);
     }
+
+    public function findGuests(int $limit = 20, int $offset = 0): array
+    {
+        $results = $this->qb
+            ->table('users')
+            ->select([
+                'users.id',
+                'users.name',
+                'users.role',
+                'users.plan',
+                'users.created_at',
+                'profiles.bio',
+                'profiles.topics',
+                'profiles.audience_size',
+            ])
+            ->leftJoin('profiles', 'profiles.user_id', '=', 'users.id')
+            ->whereIn('users.role', ['guest', 'both'])
+            ->whereNull('users.deleted_at')
+            ->orderBy('users.created_at', 'desc')
+            ->limit($limit)
+            ->offset($offset)
+            ->get();
+
+        return array_map(fn($row) => (array) $row, $results);
+    }
 }

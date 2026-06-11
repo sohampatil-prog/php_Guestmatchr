@@ -54,6 +54,17 @@ class AuthService
         ];
     }
 
+    public function getUser(int $userId): array
+    {
+        $user = $this->userRepo->findById($userId);
+
+        if (!$user) {
+            throw new \RuntimeException('User not found', 404);
+        }
+
+        return $this->formatUser($user);
+    }
+
     private function generateToken(int $userId): string
     {
         $secret = $_ENV['JWT_SECRET'] ?? 'default-secret';

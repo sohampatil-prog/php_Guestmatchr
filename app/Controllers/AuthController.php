@@ -69,4 +69,17 @@ class AuthController
             echo json_encode(['success' => false, 'message' => $e->getMessage()]);
         }
     }
+
+    public function me(): void
+    {
+        $userId = \App\Middleware\AuthMiddleware::authenticate();
+
+        try {
+            $user = $this->authService->getUser($userId);
+            echo json_encode(['success' => true, 'data' => $user, 'message' => 'User retrieved']);
+        } catch (\RuntimeException $e) {
+            http_response_code($e->getCode() ?: 500);
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        }
+    }
 }
